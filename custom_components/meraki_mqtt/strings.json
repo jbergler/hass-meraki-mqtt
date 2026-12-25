@@ -1,0 +1,98 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the Meraki Dashboard",
+        "description": "The API key is only used to look up sensor names, models and firmware. Sensor readings arrive over MQTT, so make sure Meraki is already publishing to your broker. Create a key under **My profile > API access** in the Dashboard.",
+        "data": {
+          "api_key": "API key"
+        },
+        "data_description": {
+          "api_key": "A Dashboard API key with read access to the organization that owns your MT sensors."
+        }
+      },
+      "org": {
+        "title": "Choose an organization",
+        "data": {
+          "org_id": "Organization"
+        },
+        "data_description": {
+          "org_id": "The organization whose MT sensors this entry follows."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate with Meraki",
+        "description": "The Dashboard rejected the API key for **{org}**. Enter a new key for the same organization.",
+        "data": {
+          "api_key": "API key"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the Meraki Dashboard",
+      "invalid_auth": "The Dashboard rejected this API key",
+      "no_organizations": "This API key cannot see any organization",
+      "wrong_organization": "This API key cannot see the organization this entry was set up for"
+    },
+    "abort": {
+      "already_configured": "This organization is already configured",
+      "reauth_successful": "Re-authentication was successful"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "usb_power": {
+        "name": "USB power"
+      },
+      "battery_cover": {
+        "name": "Battery cover"
+      },
+      "cable_connected": {
+        "name": "Cable connected"
+      }
+    },
+    "event": {
+      "button": {
+        "name": "Button",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "shortPress": "Short press",
+              "longPress": "Long press"
+            }
+          }
+        }
+      },
+      "button_pressed": {
+        "name": "Button pressed",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "pressed": "Pressed"
+            }
+          }
+        }
+      }
+    },
+    "sensor": {
+      "temperature_score": {
+        "name": "Temperature score"
+      },
+      "humidity_score": {
+        "name": "Humidity score"
+      },
+      "tvoc_score": {
+        "name": "TVOC score"
+      },
+      "noise_score": {
+        "name": "Noise score"
+      },
+      "co2_score": {
+        "name": "CO2 score"
+      },
+      "pm25_score": {
+        "name": "PM2.5 score"
+      }
+    }
+  }
+}

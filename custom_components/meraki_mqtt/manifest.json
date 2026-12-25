@@ -1,0 +1,13 @@
+{
+  "domain": "meraki_mqtt",
+  "name": "Meraki MT (MQTT)",
+  "codeowners": ["@jbergler"],
+  "config_flow": true,
+  "dependencies": ["mqtt"],
+  "documentation": "https://github.com/jbergler/hass-meraki-mqtt",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/jbergler/hass-meraki-mqtt/issues",
+  "requirements": [],
+  "version": "v0.0.0"
+}

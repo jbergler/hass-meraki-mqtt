@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Run a throwaway Home Assistant on :8124 with this integration symlinked in.
+# Config lives in .ha-config (gitignored); delete it to start from scratch.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+mkdir -p .ha-config/custom_components
+ln -sfn "$PWD/custom_components/meraki_mqtt" .ha-config/custom_components/meraki_mqtt
+[[ -f .ha-config/configuration.yaml ]] || printf 'http:\n  server_port: 8124\n' > .ha-config/configuration.yaml
+
+exec uvx --python 3.14 --from "homeassistant==2026.11.0" --with home-assistant-frontend \
+  hass -c .ha-config "$@"

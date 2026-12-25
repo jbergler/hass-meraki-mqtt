@@ -1,0 +1,7 @@
+{
+  "name": "Meraki MT (MQTT)",
+  "homeassistant": "2026.10.0",
+  "render_readme": true,
+  "zip_release": true,
+  "filename": "meraki_mqtt.zip"
+}
