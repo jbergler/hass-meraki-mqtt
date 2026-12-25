@@ -65,25 +65,10 @@
     },
     "event": {
       "button": {
-        "name": "Button",
-        "state_attributes": {
-          "event_type": {
-            "state": {
-              "shortPress": "Short press",
-              "longPress": "Long press"
-            }
-          }
-        }
+        "name": "Button"
       },
       "button_pressed": {
-        "name": "Button pressed",
-        "state_attributes": {
-          "event_type": {
-            "state": {
-              "pressed": "Pressed"
-            }
-          }
-        }
+        "name": "Button pressed"
       }
     },
     "sensor": {
