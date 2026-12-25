@@ -24,9 +24,11 @@ Meraki publishes `meraki/v1/mt/{network}/ble/{mac}/{metric}` through the MR acce
 
 ## Installation
 
-1. Install through HACS and restart Home Assistant.
+1. Install from the Home Assistant Marketplace and restart Home Assistant.
 
-   [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jbergler&repository=hass-meraki-mqtt&category=integration)
+   [![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=jbergler&repository=hass-meraki-mqtt&category=integration)
+
+   The link opens HACS on Home Assistant before 2026.11.
 2. Add the integration.
 
    [![Open your Home Assistant instance and start setting up Meraki MT (MQTT).](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=meraki_mqtt)

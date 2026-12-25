@@ -1,8 +1,10 @@
 {
   "domain": "meraki_mqtt",
   "name": "Meraki MT (MQTT)",
+  "categories": ["sensors", "energy.meters_monitoring"],
   "codeowners": ["@jbergler"],
   "config_flow": true,
+  "connectivity": ["mqtt", "cloud"],
   "dependencies": ["mqtt"],
   "documentation": "https://github.com/jbergler/hass-meraki-mqtt",
   "integration_type": "hub",
