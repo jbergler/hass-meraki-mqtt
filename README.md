@@ -24,8 +24,12 @@ Meraki publishes `meraki/v1/mt/{network}/ble/{mac}/{metric}` through the MR acce
 
 ## Installation
 
-1. Install through HACS (custom repository `jbergler/hass-meraki-mqtt`, category Integration) and restart Home Assistant.
-2. Add **Meraki MT (MQTT)** under **Settings > Devices & services**.
+1. Install through HACS and restart Home Assistant.
+
+   [![Open your Home Assistant instance and open this repository in HACS.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=jbergler&repository=hass-meraki-mqtt&category=integration)
+2. Add the integration.
+
+   [![Open your Home Assistant instance and start setting up Meraki MT (MQTT).](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=meraki_mqtt)
 3. Enter a Dashboard API key (**My profile > API access**). If the key sees several organizations, pick one. Add the integration again for each further organization.
 
 Sensors appear as they report. Most report every 20 minutes. If your broker keeps retained messages, entities fill in as soon as the integration subscribes.
