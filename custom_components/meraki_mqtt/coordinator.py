@@ -17,6 +17,7 @@ failure never makes live readings unavailable:
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta
 import logging
 
 from aiohttp import ClientError
@@ -28,11 +29,16 @@ from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
 from homeassistant.util.json import json_loads_object
 
 from .api import InvalidAuth, MerakiApi
 from .const import CONF_ORG_ID, DEVICE_POLL_INTERVAL, DOMAIN
 from .models import MerakiDevice, Reading, parse_topic
+
+# Sensors report every 20 minutes. A gateway that has not heard a sensor for
+# longer than this (measured against the newest report) no longer counts.
+RSSI_RECENT = timedelta(minutes=30)
 
 type MerakiConfigEntry = ConfigEntry[MerakiCoordinator]
 
@@ -57,6 +63,9 @@ class MerakiCoordinator(DataUpdateCoordinator[dict[str, MerakiDevice]]):
         )
         self.api = api
         self.readings: dict[tuple[str, str], Reading] = {}
+        # mac -> gateway mac -> (when reported, payload). RSSI is reported by
+        # every gateway in range, at very different strengths.
+        self._gateway_rssi: dict[str, dict[str, tuple[datetime, dict]]] = {}
 
     @property
     def signal_new_metric(self) -> str:
@@ -116,7 +125,12 @@ class MerakiCoordinator(DataUpdateCoordinator[dict[str, MerakiDevice]]):
             _LOGGER.debug("Ignoring non-object payload on %s", msg.topic)
             return
 
-        reading = Reading(payload, msg.retain, topic.gateway)
+        if topic.gateway is not None:
+            reading = self._strongest_gateway(
+                topic.mac, topic.gateway, payload, msg.retain
+            )
+        else:
+            reading = Reading(payload, msg.retain)
         key = (topic.mac, topic.metric)
         is_new = key not in self.readings
         self.readings[key] = reading
@@ -128,3 +142,32 @@ class MerakiCoordinator(DataUpdateCoordinator[dict[str, MerakiDevice]]):
         async_dispatcher_send(
             self.hass, self.signal_reading(topic.mac, topic.metric), reading
         )
+
+    def _strongest_gateway(
+        self, mac: str, gateway: str, payload: dict, retained: bool
+    ) -> Reading:
+        """Fold one gateway's RSSI into a reading from the strongest recent one.
+
+        Reporting just the latest message would make the value jump between
+        gateways. "Recent" is relative to the newest report rather than to now,
+        so a restart after downtime, when every retained report is old, still
+        yields a value.
+        """
+        reported = (
+            dt_util.parse_datetime(str(payload.get("ts", ""))) or dt_util.utcnow()
+        )
+        gateways = self._gateway_rssi.setdefault(mac, {})
+        gateways[gateway] = (reported, payload)
+
+        newest = max(when for when, _ in gateways.values())
+        best_gateway, (_, best) = max(
+            (
+                (gw, entry)
+                for gw, entry in gateways.items()
+                if newest - entry[0] <= RSSI_RECENT
+                and isinstance(entry[1].get("rssi"), int | float)
+            ),
+            key=lambda item: item[1][1]["rssi"],
+            default=(gateway, (reported, payload)),
+        )
+        return Reading(best, retained, best_gateway)

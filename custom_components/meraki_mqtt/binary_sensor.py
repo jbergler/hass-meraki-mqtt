@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -20,9 +22,21 @@ from .models import Reading
 PARALLEL_UPDATES = 0
 
 
+def _boolean(value: Any) -> bool | None:
+    """A JSON boolean as is; anything else (a truthy string) is unknown."""
+    return value if isinstance(value, bool) else None
+
+
+def _is(expected: str) -> Callable[[Any], bool | None]:
+    """On when the field is `expected`, for fields Meraki sends as words."""
+    return lambda value: value == expected if isinstance(value, str) else None
+
+
 @dataclass(frozen=True, kw_only=True)
 class MerakiBinarySensorDescription(BinarySensorEntityDescription, MetricMixin):
     """Describes one binary sensor and where its value comes from."""
+
+    is_on_fn: Callable[[Any], bool | None] = _boolean
 
 
 BINARY_SENSORS: tuple[MerakiBinarySensorDescription, ...] = (
@@ -60,6 +74,40 @@ BINARY_SENSORS: tuple[MerakiBinarySensorDescription, ...] = (
         metric="batteryCoverPresent",
         field="batteryCoverPresent",
         entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    MerakiBinarySensorDescription(
+        key="poe_power",
+        translation_key="poe_power",
+        metric="poePowered",
+        field="poePowered",
+        device_class=BinarySensorDeviceClass.POWER,
+        entity_category=EntityCategory.DIAGNOSTIC,
+    ),
+    # MT40: whether the outlet the sensor controls is live, whether the
+    # physical lockout switch allows remote control, and a power cycle running.
+    MerakiBinarySensorDescription(
+        key="downstream_power",
+        translation_key="downstream_power",
+        metric="downstreamPowerStatus",
+        field="downstreamPower",
+        device_class=BinarySensorDeviceClass.POWER,
+        is_on_fn=_is("on"),
+    ),
+    MerakiBinarySensorDescription(
+        key="remote_power_control",
+        translation_key="remote_power_control",
+        metric="downstreamPowerStatus",
+        field="remotePowerControl",
+        entity_category=EntityCategory.DIAGNOSTIC,
+        is_on_fn=_is("enabled"),
+    ),
+    MerakiBinarySensorDescription(
+        key="power_cycle",
+        translation_key="power_cycle",
+        metric="downstreamPowerStatus",
+        field="powerCycleState",
+        device_class=BinarySensorDeviceClass.RUNNING,
+        is_on_fn=_is("running"),
     ),
     MerakiBinarySensorDescription(
         key="cable_connected",
@@ -101,5 +149,6 @@ class MerakiBinarySensor(
     """A binary sensor whose state is one boolean field of the latest payload."""
 
     def _apply(self, reading: Reading) -> None:
-        value = reading.payload.get(self._description.field)
-        self._attr_is_on = value if isinstance(value, bool) else None
+        self._attr_is_on = self._description.is_on_fn(
+            reading.payload.get(self._description.field)
+        )

@@ -38,8 +38,10 @@ Sensors appear as they report. Most report every 20 minutes. If your broker keep
 | MT12 | Moisture, cable connected |
 | MT20 | Door |
 | MT30 | Button (short press, long press) |
-| MT40 | Voltage, current, power, apparent power, power factor, frequency, energy |
-| All | Battery, signal strength (with the reporting gateway as an attribute), tamper, USB power, battery cover where reported |
+| MT40 | Voltage, current, power, apparent power, power factor, frequency, energy, downstream power, remote power control, power cycle |
+| All | Battery, signal strength, tamper, USB power, PoE power, battery cover where reported |
+
+Signal strength is the strongest report from any gateway in the last 30 minutes, with that gateway as an attribute, because several gateways usually hear each sensor at very different strengths.
 
 Energy is a running total. Meraki reports the energy used since the last message, and the integration adds those up. The total survives restarts, and starts at zero when the entity is first created.
 

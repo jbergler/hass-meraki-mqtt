@@ -90,7 +90,7 @@ async def test_aqm_scores_split_into_one_sensor_each(
         MT10_MAC,
         "aqmScores",
         '{"temperature": "Excellent", "humidity": "Good", "tvoc": "Fair",'
-        ' "PM2_5MassConcentration": "Poor", "ambientNoise": "Good", "CO2": "Excellent"}',
+        ' "PM2_5MassConcentration": "NoData", "ambientNoise": "Good", "CO2": "Excellent"}',
     )
 
     assert {
@@ -100,7 +100,7 @@ async def test_aqm_scores_split_into_one_sensor_each(
         "temperature": "Excellent",
         "humidity": "Good",
         "tvoc": "Fair",
-        "pm2_5": "Poor",
+        "pm2_5": "NoData",
         "noise": "Good",
         "co2": "Excellent",
     }
@@ -153,7 +153,8 @@ async def test_unusable_messages_are_ignored(
     async_fire_mqtt_message(hass, topic_, payload)
     await hass.async_block_till_done()
 
-    assert not entity_registry.entities
+    # Only the MT30's button, which exists from the start.
+    assert set(entity_registry.entities) == {"event.dock_button"}
 
 
 async def test_energy_sums_the_reported_deltas(
@@ -242,3 +243,51 @@ async def test_registered_entities_return_without_waiting_for_a_message(
     state = get_state(hass, entity.entity_id)
     assert state.state == "unknown"
     assert "restored" not in state.attributes
+
+
+async def _rssi(hass: HomeAssistant, gateway: str, rssi: int, ts: str, **kw) -> None:
+    async_fire_mqtt_message(
+        hass,
+        f"meraki/v1/mt/L_1/ble/{MT10_MAC.upper()}/gateway/{gateway}/rssi",
+        f'{{"ts": "{ts}", "rssi": {rssi}, "units": "dBm"}}',
+        **kw,
+    )
+    await hass.async_block_till_done()
+
+
+async def test_rssi_reports_the_strongest_recent_gateway(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    """Gateways hear a sensor at very different strengths; the value must not flap."""
+    signal = "sensor.lounge_signal_strength"
+    await _rssi(hass, "cc:9c:3e:e9:fd:60", -59, "2026-12-25T23:40:00Z")
+    await _rssi(hass, "34:56:fe:a3:05:07", -91, "2026-12-25T23:41:00Z")
+
+    state = get_state(hass, signal)
+    assert state.state == "-59"
+    assert state.attributes["gateway"] == "cc:9c:3e:e9:fd:60"
+
+    # A stronger one takes over.
+    await _rssi(hass, "98:18:88:f6:06:20", -40, "2026-12-25T23:42:00Z")
+    assert get_state(hass, signal).state == "-40"
+
+
+async def test_rssi_ignores_gateways_that_stopped_hearing_the_sensor(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    """A strong report older than 30 minutes (vs the newest) is stale."""
+    await _rssi(hass, "cc:9c:3e:e9:fd:60", -40, "2026-12-25T22:00:00Z")
+    await _rssi(hass, "34:56:fe:a3:05:07", -91, "2026-12-25T23:41:00Z")
+
+    state = get_state(hass, "sensor.lounge_signal_strength")
+    assert state.state == "-91"
+    assert state.attributes["gateway"] == "34:56:fe:a3:05:07"
+
+
+async def test_rssi_after_downtime_still_has_a_value(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    """Retained reports may all be old; recency is relative to the newest, not now."""
+    await _rssi(hass, "cc:9c:3e:e9:fd:60", -59, "2020-01-01T00:00:00Z", retain=True)
+
+    assert get_state(hass, "sensor.lounge_signal_strength").state == "-59"

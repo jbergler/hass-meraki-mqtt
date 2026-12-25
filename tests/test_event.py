@@ -65,3 +65,15 @@ async def test_general_purpose_button(
     await _fire(hass, "buttonPressed", '{"buttonPressed": true}')
 
     assert get_state(hass, BUTTON_PRESSED).attributes["event_type"] == "pressed"
+
+
+async def test_mt30_button_exists_before_any_press(
+    hass: HomeAssistant, setup_integration: MockConfigEntry
+) -> None:
+    """A button only reports when pressed, so it must not wait for the first press."""
+    state = get_state(hass, "event.dock_button")
+
+    assert state.state == STATE_UNKNOWN
+    assert state.attributes["event_types"] == ["shortPress", "longPress"]
+    # Only the MT30 gets it; the MT10 has no button.
+    assert hass.states.get("event.lounge_button") is None

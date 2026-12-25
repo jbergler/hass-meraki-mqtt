@@ -18,6 +18,7 @@ ORGS_URL = "https://api.meraki.com/api/v1/organizations"
 NETWORK = "L_643451796760561416"
 MT10_MAC = "54:6c:0e:8a:9e:81"
 MT40_MAC = "2c:3f:0b:ff:ed:75"
+MT30_MAC = "ac:d3:1d:ff:45:59"
 
 
 def get_state(hass: HomeAssistant, entity_id: str) -> State:
@@ -49,6 +50,7 @@ def api_device(mac: str, serial: str, model: str, name: str, **extra: Any) -> di
 DEVICES = [
     api_device(MT10_MAC, "Q3CA-AAAA-AAAA", "MT10", "Lounge"),
     api_device(MT40_MAC, "Q3CD-BBBB-BBBB", "MT40", "Rack power"),
+    api_device(MT30_MAC, "Q3CH-DDDD-DDDD", "MT30", "Dock"),
     # Not a sensor: must never become a device.
     api_device("e0:55:3d:00:00:01", "Q2XX-CCCC-CCCC", "MR46", "Access point"),
 ]

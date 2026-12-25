@@ -8,7 +8,15 @@ from custom_components.meraki_mqtt.api import InvalidAuth, MerakiApi
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .conftest import API_KEY, DEVICES, DEVICES_URL, MT10_MAC, MT40_MAC, ORG_ID
+from .conftest import (
+    API_KEY,
+    DEVICES,
+    DEVICES_URL,
+    MT10_MAC,
+    MT30_MAC,
+    MT40_MAC,
+    ORG_ID,
+)
 
 
 def _api(hass: HomeAssistant) -> MerakiApi:
@@ -26,7 +34,7 @@ async def test_get_devices_keeps_only_mt_sensors(
 
     devices = await _api(hass).get_devices(ORG_ID)
 
-    assert set(devices) == {MT10_MAC, MT40_MAC}
+    assert set(devices) == {MT10_MAC, MT40_MAC, MT30_MAC}
     assert aioclient_mock.mock_calls[0][3]["X-Cisco-Meraki-API-Key"] == API_KEY
 
 

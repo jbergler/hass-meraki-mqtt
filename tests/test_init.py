@@ -84,8 +84,9 @@ async def test_devices_come_from_the_dashboard(
     assert device.manufacturer == "Cisco Meraki"
     assert device.serial_number == "Q3CA-AAAA-AAAA"
     assert device.sw_version == "MT 3.1.0"
-    # The access point in the same organization is not a sensor.
-    assert len(device_registry.devices) == 1
+    # The access point in the same organization is not a sensor. The MT30 is
+    # there because its button entity exists before any press.
+    assert len(device_registry.devices) == 2
 
 
 async def test_dashboard_rename_reaches_the_device(

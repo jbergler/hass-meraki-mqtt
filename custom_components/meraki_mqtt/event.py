@@ -43,6 +43,7 @@ EVENTS: tuple[MerakiEventDescription, ...] = (
         translation_key="button",
         metric="buttonReleased",
         field="action",
+        models=("MT30",),
         device_class=EventDeviceClass.BUTTON,
         event_types=["shortPress", "longPress"],
         event_for=lambda value: value,

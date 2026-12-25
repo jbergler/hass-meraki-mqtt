@@ -32,6 +32,10 @@ class MetricMixin:
     metric: str
     # Key inside that topic's JSON payload, e.g. `celsius`.
     field: str
+    # Sensor models that always get this entity, before any telemetry arrives.
+    # For metrics that are only sent on a physical action (a button press), so
+    # the entity would otherwise not exist until the first one.
+    models: tuple[str, ...] = ()
 
 
 class _MetricDescription(Protocol):
@@ -39,6 +43,8 @@ class _MetricDescription(Protocol):
     def key(self) -> str: ...
     @property
     def metric(self) -> str: ...
+    @property
+    def models(self) -> tuple[str, ...]: ...
 
 
 def unique_id(mac: str, key: str) -> str:
@@ -150,6 +156,18 @@ async def async_setup_metric_entities[D: _MetricDescription](
         if entities:
             async_add_entities(entities)
 
+    @callback
+    def add_by_model() -> None:
+        entities = [
+            entity
+            for mac, device in coordinator.data.items()
+            for description in descriptions
+            if device.model in description.models
+            and (entity := build(mac, description))
+        ]
+        if entities:
+            async_add_entities(entities)
+
     registry = er.async_get(hass)
     restored = []
     for reg_entry in er.async_entries_for_config_entry(registry, entry.entry_id):
@@ -164,6 +182,9 @@ async def async_setup_metric_entities[D: _MetricDescription](
     entry.async_on_unload(
         async_dispatcher_connect(hass, coordinator.signal_new_metric, add_metric)
     )
+    add_by_model()
+    # Sensors the Dashboard lists later.
+    entry.async_on_unload(coordinator.async_add_listener(add_by_model))
     # Readings that arrived before this platform finished loading.
     for mac, metric in list(coordinator.readings):
         add_metric(mac, metric)

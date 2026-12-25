@@ -49,6 +49,18 @@
       },
       "cable_connected": {
         "name": "Cable connected"
+      },
+      "poe_power": {
+        "name": "PoE power"
+      },
+      "downstream_power": {
+        "name": "Downstream power"
+      },
+      "remote_power_control": {
+        "name": "Remote power control"
+      },
+      "power_cycle": {
+        "name": "Power cycle"
       }
     },
     "event": {
